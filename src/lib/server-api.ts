@@ -15,7 +15,7 @@ async function getJSON<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${SERVER_API}${path}`, {
       headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return null;
     return (await res.json()) as T;

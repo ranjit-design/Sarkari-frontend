@@ -2,13 +2,15 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { Banknote, Clock, Search } from "lucide-react";
+import { endpoints } from "@/lib/api";
 import { getProcedureImage } from "@/lib/place-images";
 import type { Lang, ProcedureSummary } from "@/types/api";
 
 export function ProcedureDirectory({
   lang,
-  procedures,
+  procedures: initialProcedures,
   initialQuery = "",
 }: {
   lang: Lang;
@@ -17,6 +19,15 @@ export function ProcedureDirectory({
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<string>("ALL");
+
+  const fallbackQ = useQuery({
+    queryKey: ["directoryProceduresFallback"],
+    queryFn: () => endpoints.procedures(),
+    enabled: initialProcedures.length === 0,
+  });
+
+  const procedures =
+    initialProcedures.length > 0 ? initialProcedures : (fallbackQ.data?.results ?? []);
 
   const categories = useMemo(() => {
     const map = new Map<string, string>();

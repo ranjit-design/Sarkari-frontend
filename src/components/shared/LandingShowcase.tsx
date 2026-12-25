@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
   Baby,
@@ -16,6 +17,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { endpoints } from "@/lib/api";
 import { getDict } from "@/lib/i18n";
 import { getProcedureImage } from "@/lib/place-images";
 import type { Lang, ProcedureCategory, ProcedureSummary } from "@/types/api";
@@ -60,7 +62,7 @@ function formatFee(feeStr: string, lang: Lang) {
 
 export function LandingShowcase({
   lang,
-  procedures,
+  procedures: initialProcedures,
 }: {
   lang: Lang;
   procedures: ProcedureSummary[];
@@ -68,6 +70,15 @@ export function LandingShowcase({
   const t = getDict(lang);
   const [query, setQuery] = useState("");
   const [activeChipSlug, setActiveChipSlug] = useState<string | null>(null);
+
+  const fallbackQ = useQuery({
+    queryKey: ["landingProceduresFallback"],
+    queryFn: () => endpoints.procedures(),
+    enabled: initialProcedures.length === 0,
+  });
+
+  const procedures =
+    initialProcedures.length > 0 ? initialProcedures : (fallbackQ.data?.results ?? []);
 
   const canSearch = query.trim().length > 0;
 
