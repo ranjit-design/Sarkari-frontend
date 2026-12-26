@@ -547,3 +547,193 @@ export interface EscrowLedgerEntryDTO {
   note: string;
   created_at: string;
 }
+
+// ---- citizen_services (Gunaso, Notices, Reminders, Date Converter, Tax) ----
+
+export interface DateInfoDTO {
+  ad: string;
+  ad_long: string;
+  bs: string;
+  bs_long_en: string;
+  bs_long_ne: string;
+  weekday_en: string;
+  weekday_ne: string;
+  days_from_today: number;
+  difference_from_today: {
+    years: number;
+    months: number;
+    days: number;
+    is_past: boolean;
+  };
+  direction?: "BS_TO_AD" | "AD_TO_BS";
+  input?: string;
+}
+
+export interface IncomeTaxRequest {
+  annual_income: number;
+  marital_status: "SINGLE" | "COUPLE";
+  ssf_contribution?: number;
+  cit_pf_contribution?: number;
+  life_insurance_premium?: number;
+  health_insurance_premium?: number;
+  is_ssf_contributor?: boolean;
+  is_female_single?: boolean;
+}
+
+export interface IncomeTaxResponse {
+  fiscal_year: string;
+  marital_status: "SINGLE" | "COUPLE";
+  annual_income: number;
+  deductions: {
+    retirement: number;
+    life_insurance: number;
+    health_insurance: number;
+    total: number;
+  };
+  taxable_income: number;
+  slabs: Array<{
+    from: number;
+    to: number | null;
+    rate_percent: number;
+    taxable_amount: number;
+    tax: number;
+    note: string;
+  }>;
+  gross_tax: number;
+  female_rebate: number;
+  net_tax: number;
+  monthly_tds: number;
+  effective_rate_percent: number;
+  disclaimer: string;
+}
+
+export type GrievanceCategory =
+  | "SERVICE_DELAY"
+  | "BRIBERY_DEMAND"
+  | "STAFF_BEHAVIOUR"
+  | "WRONG_INFORMATION"
+  | "SYSTEM_DOWN"
+  | "DOCUMENT_ERROR"
+  | "OTHER";
+
+export interface GrievanceCreateRequest {
+  full_name: string;
+  phone: string;
+  email?: string;
+  office?: number | null;
+  office_name_text?: string;
+  category: GrievanceCategory;
+  subject: string;
+  description: string;
+  incident_date?: string | null;
+}
+
+export interface GrievanceDTO {
+  id: number;
+  ticket_no: string;
+  subject: string;
+  category: GrievanceCategory;
+  category_display: string;
+  office_display: string;
+  status: "SUBMITTED" | "UNDER_REVIEW" | "FORWARDED" | "RESOLVED" | "CLOSED";
+  status_display: string;
+  official_response: string;
+  status_history: Array<{ status: string; note: string; at: string }>;
+  created_at: string;
+  submitted_bs: string;
+  resolved_at: string | null;
+}
+
+export interface GrievanceStatsDTO {
+  total: number;
+  resolved: number;
+  in_progress: number;
+  by_category: Array<{ category: string; label: string; count: number }>;
+}
+
+export type NoticeCategory =
+  | "VACANCY"
+  | "EXAM"
+  | "OFFICE_NOTICE"
+  | "POLICY_CHANGE"
+  | "HOLIDAY";
+
+export interface PublicNoticeDTO {
+  id: number;
+  category: NoticeCategory;
+  category_display: string;
+  title_en: string;
+  title_ne: string;
+  body_en: string;
+  body_ne: string;
+  issuing_body: string;
+  source_url: string;
+  published_on: string;
+  published_bs: string;
+  deadline: string | null;
+  deadline_bs: string;
+  days_left: number | null;
+  is_pinned: boolean;
+}
+
+export type ReminderDocType =
+  | "PASSPORT"
+  | "DRIVING_LICENSE"
+  | "BLUEBOOK_TAX"
+  | "VEHICLE_INSURANCE"
+  | "WARD_SIFARIS"
+  | "POLICE_REPORT"
+  | "WORK_PERMIT"
+  | "TAX_RETURN"
+  | "OTHER";
+
+export interface DocumentReminderDTO {
+  id: number;
+  doc_type: ReminderDocType;
+  doc_type_display: string;
+  label: string;
+  reference_hint: string;
+  expiry_date: string;
+  expiry_bs: string;
+  remind_days_before: number;
+  days_left: number;
+  reminder_status: "EXPIRED" | "DUE_SOON" | "VALID";
+  created_at: string;
+}
+
+// ---- official staff dashboard & audit logs --------------------------------
+
+export interface OfficialOverviewDTO {
+  stale_procedures: number;
+  total_procedures: number;
+  open_grievances: number;
+  pending_audits: number;
+  active_notices: number;
+}
+
+export interface OfficialProcedureDTO {
+  id: number;
+  slug: string;
+  title_en: string;
+  title_ne: string;
+  category: ProcedureCategory;
+  base_gov_fee_npr: string;
+  optional_service_fee_npr: string;
+  estimated_days: number;
+  review_cycle_days: number;
+  last_verified_at: string;
+  is_active: boolean;
+  is_stale: boolean;
+}
+
+export interface AuditLogDTO {
+  id: number;
+  actor: number | null;
+  actor_username: string | null;
+  action: string;
+  target_type: string;
+  target_id: string;
+  ip_address: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}

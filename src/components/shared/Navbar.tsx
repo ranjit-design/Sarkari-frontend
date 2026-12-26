@@ -78,6 +78,11 @@ export function Navbar({ lang }: { lang: Lang }) {
     },
     { href: `/${lang}/audit`, label: t.nav.audit },
     { href: `/${lang}/agents`, label: t.nav.agents },
+    { href: `/${lang}/notices`, label: lang === "en" ? "Notices" : "सूचना पाटी" },
+    { href: `/${lang}/grievances`, label: lang === "en" ? "Gunaso" : "गुनासो" },
+    { href: `/${lang}/reminders`, label: lang === "en" ? "Reminders" : "म्याद सूची" },
+    { href: `/${lang}/date-converter`, label: lang === "en" ? "B.S. Date" : "मिति रूपान्तरण" },
+    { href: `/${lang}/tax-calculator`, label: lang === "en" ? "Tax Calc" : "आयकर गणक" },
   ];
 
   return (
@@ -238,6 +243,14 @@ export function Navbar({ lang }: { lang: Lang }) {
                 <div className="hidden sm:flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm">
                   <UserCircle2 className="h-5 w-5 text-[#1d4382]" />
                   <span className="font-semibold text-slate-800">{user.username}</span>
+                  {user.is_staff && (
+                    <Link
+                      href={`/${lang}/official-dashboard`}
+                      className="rounded-md bg-[#104e9e] px-2.5 py-0.5 text-xs font-bold text-white hover:bg-[#0d3f80]"
+                    >
+                      {lang === "ne" ? "कार्यालय ड्यासबोर्ड" : "Official Portal"}
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={logout}
@@ -271,7 +284,7 @@ export function Navbar({ lang }: { lang: Lang }) {
 
         {/* Structured Government Portal Navigation Bar */}
         <nav className="hidden lg:block bg-[#104e9e] text-white border-b border-[#0c3c7a]">
-          <div className="w-full flex items-center gap-1.5 px-4 sm:px-8 lg:px-12">
+          <div className="w-full flex items-center gap-1 px-4 sm:px-8 lg:px-12 overflow-x-auto">
             {links.map((item) => {
               const active =
                 item.href === `/${lang}`

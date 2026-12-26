@@ -36,6 +36,19 @@ import type {
   NotificationListResponse,
   NotificationDTO,
   EscrowLedgerEntryDTO,
+  DateInfoDTO,
+  IncomeTaxRequest,
+  IncomeTaxResponse,
+  GrievanceCreateRequest,
+  GrievanceDTO,
+  GrievanceStatsDTO,
+  PublicNoticeDTO,
+  DocumentReminderDTO,
+  ReminderDocType,
+  OfficialOverviewDTO,
+  OfficialProcedureDTO,
+  AuditLogDTO,
+  NoticeCategory,
 } from "@/types/api";
 
 export const API_BASE_URL =
@@ -207,6 +220,69 @@ export const endpoints = {
 
   escrowLedger: async () =>
     (await api.get<EscrowLedgerEntryDTO[]>("/escrow/ledger/")).data,
+
+  todayDate: async () => (await api.get<DateInfoDTO>("/tools/today/")).data,
+  convertDate: async (direction: "BS_TO_AD" | "AD_TO_BS", date: string) =>
+    (await api.get<DateInfoDTO>("/tools/date-convert/", { params: { direction, date } })).data,
+  calculateIncomeTax: async (body: IncomeTaxRequest) =>
+    (await api.post<IncomeTaxResponse>("/tools/income-tax/", body)).data,
+
+  createGrievance: async (body: GrievanceCreateRequest) =>
+    (await api.post<GrievanceDTO>("/grievances/", body)).data,
+  trackGrievance: async (ticket_no: string, phone: string) =>
+    (await api.get<GrievanceDTO>("/grievances/track/", { params: { ticket_no, phone } })).data,
+  myGrievances: async () =>
+    (await api.get<Paginated<GrievanceDTO>>("/grievances/mine/")).data,
+  grievanceStats: async () =>
+    (await api.get<GrievanceStatsDTO>("/grievances/stats/")).data,
+
+  publicNotices: async (params?: { category?: string; q?: string; include_expired?: boolean }) =>
+    (await api.get<Paginated<PublicNoticeDTO>>("/notices/", { params })).data,
+
+  reminders: async () =>
+    (await api.get<DocumentReminderDTO[]>("/reminders/")).data,
+  createReminder: async (body: {
+    doc_type: ReminderDocType;
+    label?: string;
+    reference_hint?: string;
+    expiry_date: string;
+    remind_days_before?: number;
+  }) => (await api.post<DocumentReminderDTO>("/reminders/", body)).data,
+  deleteReminder: async (id: number) => api.delete(`/reminders/${id}/`),
+
+  officialOverview: async () =>
+    (await api.get<OfficialOverviewDTO>("/official/overview/")).data,
+  officialProcedures: async () =>
+    (await api.get<OfficialProcedureDTO[]>("/official/procedures/")).data,
+  officialUpdateProcedure: async (
+    id: number,
+    body: Partial<OfficialProcedureDTO> & { notify_saved_users?: boolean },
+  ) => (await api.patch<OfficialProcedureDTO>(`/official/procedures/${id}/`, body)).data,
+  officialVerifyProcedureNow: async (id: number) =>
+    (await api.post<OfficialProcedureDTO>(`/official/procedures/${id}/verify-now/`)).data,
+  officialGrievances: async () =>
+    (await api.get<GrievanceDTO[]>("/official/grievances/")).data,
+  officialRespondGrievance: async (
+    id: number,
+    body: { status: GrievanceDTO["status"]; official_response: string },
+  ) => (await api.post<GrievanceDTO>(`/grievances/${id}/respond/`, body)).data,
+  officialNotices: async () =>
+    (await api.get<PublicNoticeDTO[]>("/official/notices/")).data,
+  officialCreateNotice: async (body: {
+    category: NoticeCategory;
+    title_en: string;
+    title_ne?: string;
+    body_en?: string;
+    issuing_body: string;
+    source_url?: string;
+    deadline?: string | null;
+    is_pinned?: boolean;
+    is_active?: boolean;
+  }) => (await api.post<PublicNoticeDTO>("/official/notices/", body)).data,
+  officialToggleNotice: async (id: number, body: { is_active?: boolean; is_pinned?: boolean }) =>
+    (await api.patch<PublicNoticeDTO>(`/official/notices/${id}/`, body)).data,
+  auditLogs: async () =>
+    (await api.get<Paginated<AuditLogDTO>>("/audit-logs/")).data,
 };
 
 /**
