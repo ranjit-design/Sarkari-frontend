@@ -1,20 +1,63 @@
 "use client";
 
 import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Circle, WifiOff } from "lucide-react";
+import { endpoints } from "@/lib/api";
 import { getDict } from "@/lib/i18n";
-import { useAppStore } from "@/lib/store";
+import { checklistKey, useAppStore } from "@/lib/store";
 import type { Lang } from "@/types/api";
 
 export function SavedChecklistsStrip({ lang }: { lang: Lang }) {
   const t = getDict(lang);
+  const token = useAppStore((s) => s.token);
   const checklists = useAppStore((s) => s.checklists);
-  const entries = Object.entries(checklists);
+
+  const remoteQ = useQuery({
+    queryKey: ["savedChecklistsRemote"],
+    queryFn: endpoints.savedChecklists,
+    enabled: Boolean(token),
+  });
+
+  // Merge local offline checklists + remote backend checklists (for signed-in users across devices/domains)
+  const merged = new Map<
+    string,
+    { slug: string; title_en: string; title_ne: string; done: number; total: number }
+  >();
+
+  for (const [key, entry] of Object.entries(checklists)) {
+    merged.set(key, {
+      slug: entry.slug,
+      title_en: entry.title_en,
+      title_ne: entry.title_ne,
+      done: entry.checkedKeys.length,
+      total: entry.evaluation?.checklist_items.length ?? 0,
+    });
+  }
+
+  for (const r of remoteQ.data ?? []) {
+    const key = checklistKey(r.procedure_slug, r.municipality ?? null);
+    if (!merged.has(key)) {
+      const pretty = r.procedure_slug
+        .split("-")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
+      merged.set(key, {
+        slug: r.procedure_slug,
+        title_en: pretty,
+        title_ne: pretty,
+        done: r.checked_keys.length,
+        total: 0,
+      });
+    }
+  }
+
+  const entries = Array.from(merged.entries());
 
   const renderPills = (prefix: string) =>
     entries.map(([key, entry]) => {
-      const total = entry.evaluation?.checklist_items.length ?? 0;
-      const done = entry.checkedKeys.length;
+      const total = entry.total;
+      const done = entry.done;
       const isComplete = total > 0 && done >= total;
       return (
         <Link
@@ -32,11 +75,15 @@ export function SavedChecklistsStrip({ lang }: { lang: Lang }) {
               {lang === "ne" && entry.title_ne ? entry.title_ne : entry.title_en}
             </span>
           </span>
-          {total > 0 && (
+          {total > 0 ? (
             <span className="shrink-0 rounded-md bg-[#eff4ff] px-2 py-0.5 text-xs font-semibold text-[#1d4382]">
               {done}/{total} {lang === "ne" ? "पूरा" : isComplete ? "complete" : "steps"}
             </span>
-          )}
+          ) : done > 0 ? (
+            <span className="shrink-0 rounded-md bg-[#eff4ff] px-2 py-0.5 text-xs font-semibold text-[#1d4382]">
+              {done} {lang === "ne" ? "चेक" : "checked"}
+            </span>
+          ) : null}
         </Link>
       );
     });
