@@ -209,7 +209,7 @@ export function LandingShowcase({
       </section>
 
       {/* Offline Saved Checklists Strip */}
-      <SavedChecklistsStrip lang={lang} />
+      <SavedChecklistsStrip lang={lang} procedures={procedures} />
 
       {/* Government Portal Quick-Action List (inspired by nepalpassport.gov.np) */}
       <section className="rounded-2xl bg-gradient-to-r from-blue-100 via-blue-130 to-blue-90 p-5 sm:p-7 shadow-sm">

@@ -28,9 +28,16 @@ export function Navbar({ lang }: { lang: Lang }) {
   const user = useAppStore((s) => s.user);
   const logout = useAppStore((s) => s.logout);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuTick, setMenuTick] = useState(0);
   const [authOpen, setAuthOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const timer = setTimeout(() => setMenuOpen(false), 5000);
+    return () => clearTimeout(timer);
+  }, [menuOpen, menuTick]);
   const queryClient = useQueryClient();
 
   const notifQ = useQuery({
@@ -280,6 +287,19 @@ export function Navbar({ lang }: { lang: Lang }) {
               </button>
             </div>
           </div>
+
+          {/* Mobile Centered Sign In Button (only when logged out) */}
+          {!user && (
+            <div className="sm:hidden flex items-center justify-center px-3 pb-3">
+              <Link
+                href={`/${lang}/login`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-2 text-sm font-bold text-[#104e9e] hover:bg-blue-50 transition-colors shadow-xs"
+              >
+                <UserCircle2 className="h-4 w-4" />
+                <span>{lang === "ne" ? t.auth.signIn : "Sign In / दर्ता"}</span>
+              </Link>
+            </div>
+          )}
         </div>
 
         {/* Structured Government Portal Navigation Bar */}
@@ -308,7 +328,11 @@ export function Navbar({ lang }: { lang: Lang }) {
         </nav>
 
         {menuOpen && (
-          <div className="lg:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-1">
+          <div
+            onTouchStart={() => setMenuTick((n) => n + 1)}
+            onPointerDown={() => setMenuTick((n) => n + 1)}
+            className="lg:hidden border-b border-slate-200 bg-white px-4 py-3 space-y-1 shadow-md"
+          >
             {links.map((item) => (
               <Link
                 key={item.href}
@@ -319,25 +343,42 @@ export function Navbar({ lang }: { lang: Lang }) {
                 {item.label}
               </Link>
             ))}
-            <div className="pt-2 border-t border-slate-100">
+            <div className="pt-3 mt-2 border-t border-slate-200 flex flex-col items-center gap-2.5 text-center">
               {user ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    logout();
-                    setMenuOpen(false);
-                  }}
-                  className="w-full text-left rounded-lg px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
-                >
-                  {t.auth.signOut} ({user.username})
-                </button>
+                <>
+                  <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm">
+                    <UserCircle2 className="h-4 w-4 text-[#1d4382]" />
+                    <span className="font-bold text-slate-800">{user.username}</span>
+                    {user.is_staff && (
+                      <Link
+                        href={`/${lang}/official-dashboard`}
+                        onClick={() => setMenuOpen(false)}
+                        className="rounded-md bg-[#104e9e] px-2.5 py-0.5 text-xs font-bold text-white hover:bg-[#0d3f80]"
+                      >
+                        {lang === "ne" ? "कार्यालय ड्यासबोर्ड" : "Official Portal"}
+                      </Link>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logout();
+                      setMenuOpen(false);
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>{t.auth.signOut}</span>
+                  </button>
+                </>
               ) : (
                 <Link
                   href={`/${lang}/login`}
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full text-left rounded-lg px-3 py-2 text-sm font-semibold text-[#1d4382] hover:bg-blue-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#104e9e] px-6 py-2 text-sm font-bold text-white hover:bg-[#0d3f80]"
                 >
-                  {lang === "ne" ? t.auth.signIn : "Sign In / दर्ता"}
+                  <UserCircle2 className="h-4 w-4" />
+                  <span>{lang === "ne" ? t.auth.signIn : "Sign In / दर्ता"}</span>
                 </Link>
               )}
             </div>

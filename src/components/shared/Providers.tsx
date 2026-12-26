@@ -2,6 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { endpoints } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
 import type { Lang } from "@/types/api";
 
@@ -28,10 +29,20 @@ export function Providers({
   );
 
   const setLang = useAppStore((s) => s.setLang);
+  const token = useAppStore((s) => s.token);
+  const setAuth = useAppStore((s) => s.setAuth);
 
   useEffect(() => {
     setLang(lang);
   }, [lang, setLang]);
+
+  useEffect(() => {
+    if (!token) return;
+    endpoints
+      .me()
+      .then((freshUser) => setAuth(token, freshUser))
+      .catch(() => {});
+  }, [token, setAuth]);
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {

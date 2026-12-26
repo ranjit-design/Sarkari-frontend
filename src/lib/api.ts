@@ -4,6 +4,7 @@ import axios, { AxiosError } from "axios";
 import { useAppStore } from "./store";
 import type {
   AuthResponse,
+  AuthUser,
   ChecklistEvaluationRequest,
   ChecklistEvaluationResponse,
   District,
@@ -194,6 +195,7 @@ export const endpoints = {
     (await api.post<AuthResponse>("/auth/login/", { username, password })).data,
   register: async (username: string, email: string, password: string) =>
     (await api.post<AuthResponse>("/auth/register/", { username, email, password })).data,
+  me: async () => (await api.get<AuthUser>("/auth/me/")).data,
 
   portalIssues: async (portal?: string) =>
     (await api.get<Paginated<PortalIssueDTO>>("/diagnostics/issues/", { params: portal ? { portal } : undefined })).data,
